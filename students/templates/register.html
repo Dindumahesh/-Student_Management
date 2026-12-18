@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 380px;
+            max-width: 95%;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+        .password-box input {
+            padding-right: 45px;
+        }
+
+        .eye {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-20%);
+            cursor: pointer;
+            font-size: 20px;
+            user-select: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .errorlist {
+            color: red;
+            font-size: 13px;
+            padding-left: 18px;
+        }
+
+        .helptext {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .message {
+            text-align: center;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: green;
+            background: #dcfce7;
+        }
+
+        .error {
+            color: red;
+            background: #fee2e2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Student Registration</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" autocomplete="off">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {% if field.name == 'password1' or field.name == 'password2' %}
+
+                <div class="password-box">
+
+                    <input
+                        type="password"
+                        name="{{ field.html_name }}"
+                        id="{{ field.id_for_label }}"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <span class="eye"
+                          onclick="togglePassword('{{ field.id_for_label }}', this)">
+                        👁️
+                    </span>
+
+                </div>
+
+            {% else %}
+
+                {{ field }}
+
+            {% endif %}
+
+            {% if field.help_text %}
+                <small class="helptext">
+                    {{ field.help_text|safe }}
+                </small>
+            {% endif %}
+
+            {{ field.errors }}
+
+        {% endfor %}
+
+        <button type="submit">
+            Register
+        </button>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+    </div>
+
+</div>
+
+<script>
+    function togglePassword(id, icon) {
+
+        const password = document.getElementById(id);
+
+        if (password.type === "password") {
+            password.type = "text";
+            icon.textContent = "🙈";
+        } else {
+            password.type = "password";
+            icon.textContent = "👁️";
+        }
+    }
+</script>
+
+</body>
+</html>

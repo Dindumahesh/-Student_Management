@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .profile-card {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        h3 {
+            color: #334155;
+            margin-top: 0;
+        }
+
+        .profile-photo {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 20px auto;
+            border: 4px solid #2563eb;
+        }
+
+        .no-photo {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        .section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 15px;
+        }
+
+        .save-btn {
+            background: #2563eb;
+            width: 100%;
+        }
+
+        .upload-btn {
+            background: #16a34a;
+            width: 100%;
+        }
+
+        .remove-btn {
+            background: #dc2626;
+            width: 100%;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
+            text-align: center;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .detail {
+            padding: 12px;
+            margin: 10px 0;
+            background: #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .link-btn {
+            display: block;
+            text-align: center;
+            padding: 13px;
+            text-decoration: none;
+            color: white;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .password-btn {
+            background: #7c3aed;
+        }
+
+        .back-btn {
+            background: #2563eb;
+        }
+
+        button:hover,
+        .link-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profile-card">
+
+    <h2>My Profile</h2>
+
+    <!-- PROFILE PHOTO -->
+
+    {% if user_profile.profile_photo %}
+
+        <img
+            src="{{ user_profile.profile_photo.url }}"
+            class="profile-photo"
+            alt="Profile Photo"
+        >
+
+    {% else %}
+
+        <p class="no-photo">
+            No Profile Photo Uploaded
+        </p>
+
+    {% endif %}
+
+
+    <!-- MESSAGES -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- UPLOAD PROFILE PHOTO -->
+
+    <div class="section">
+
+        <h3>Profile Photo</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <input
+                type="file"
+                name="profile_photo"
+                accept="image/*"
+                required
+            >
+
+            <button type="submit" class="upload-btn">
+                Upload Photo
+            </button>
+
+            <p>Maximum image size: 5 MB</p>
+
+        </form>
+
+
+        {% if user_profile.profile_photo %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="action"
+                    value="remove"
+                >
+
+                <button
+                    type="submit"
+                    class="remove-btn"
+                    onclick="return confirm('Are you sure you want to remove your photo?')"
+                >
+                    Remove Photo
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- EDIT PERSONAL DETAILS -->
+
+    <div class="section">
+
+        <h3>Edit Personal Details</h3>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="update_details"
+            >
+
+            <label>Username</label>
+
+            <input
+                type="text"
+                name="username"
+                value="{{ user.username }}"
+                placeholder="Enter Username"
+            >
+
+            <label>First Name</label>
+
+            <input
+                type="text"
+                name="first_name"
+                value="{{ user.first_name }}"
+                placeholder="Enter First Name"
+            >
+
+            <label>Last Name</label>
+
+            <input
+                type="text"
+                name="last_name"
+                value="{{ user.last_name }}"
+                placeholder="Enter Last Name"
+            >
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ user.email }}"
+                placeholder="Enter Email"
+            >
+
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <div class="section">
+
+        <h3>Account Information</h3>
+
+        <div class="detail">
+            <strong>Joined Date:</strong>
+            {{ user.date_joined|date:"d-m-Y" }}
+        </div>
+
+        <div class="detail">
+
+            <strong>Account Status:</strong>
+
+            {% if user.is_active %}
+                Active
+            {% else %}
+                Inactive
+            {% endif %}
+
+        </div>
+
+        <div class="detail">
+
+            <strong>Account Type:</strong>
+
+            {% if user.is_superuser %}
+                Head / Superuser
+            {% elif user.is_staff %}
+                Staff
+            {% else %}
+                Customer
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- CHANGE PASSWORD -->
+
+    <a href="{% url 'password_change' %}"
+       class="link-btn password-btn">
+        Change Password
+    </a>
+
+
+    <!-- DASHBOARD -->
+
+    <a href="{% url 'home' %}"
+       class="link-btn back-btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

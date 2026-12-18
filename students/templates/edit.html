@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Student</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            font-size: 25px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"] {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            width: 100% !important;
+            height: 45px !important;
+            padding: 10px;
+            margin-bottom: 18px;
+            border: 1px solid #94a3b8 !important;
+            border-radius: 6px;
+            background-color: white !important;
+            color: black !important;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 2px solid #2563eb;
+            border-color: #2563eb !important;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .messages {
+            padding: 10px;
+            color: #dc2626;
+            background: #fee2e2;
+            border-radius: 5px;
+        }
+
+        .back-btn {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-box">
+
+    <h1>Edit Student Details</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="name">Student Name</label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            value="{{ student.name }}"
+            required
+        >
+
+        <label for="age">Age</label>
+        <input
+            type="number"
+            id="age"
+            name="age"
+            value="{{ student.age }}"
+            min="1"
+            required
+        >
+
+        <label for="email">Email</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ student.email }}"
+            required
+        >
+
+        <label for="course">Course</label>
+        <input
+            type="text"
+            id="course"
+            name="course"
+            value="{{ student.course }}"
+            required
+        >
+
+        <button type="submit">Update Student</button>
+
+    </form>
+
+    <a href="{% url 'home' %}" class="back-btn">
+        Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>
